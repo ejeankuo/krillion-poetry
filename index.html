@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krillion: The Logic of Poetry</title>
+<meta name="claude:search" content="Krillion: The Logic of Poetry, a fan-made poetry game by two students. A timed word game where the rarest valid answer scores the most. Players name rhymes, rhythms, alliterations, similes, metaphors and personifications for prompts from classic poems, and each answer writes one line of a seven-line poem on a pixel-art parchment, in an ink colour that shows how rare it was. Retro pixel desk scene with a quill and candle, plus a leaderboard. Similar to rare-answer trivia games like Krillion or Pointless.">
+<script>try{const t=localStorage.getItem("ndr-theme"),h=document.documentElement.dataset.theme;document.documentElement.dataset.ndr=t||(h==="light"||h==="dark"?h:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch(e){document.documentElement.dataset.ndr="light"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: retro game night in a poet's study: playful, pixel-crisp, literate
+   IDEA: a writing desk at night; every answer the player gives is inked onto a parchment as a line of verse
+   PICTURE: the pixel desk scene, parchment on the right with the poem being written, the quill moving line by line
+   COLOUR and TYPE: plum room, cream parchment, six inks as the tiers; VT323 and Silkscreen for the game, Libre Caslon for the title
+   LAYOUT: title band, desk stage (game panel left, parchment right), leaderboard and notes below; stacks under 760px */
+:root{--paper:#efe3c8;--rule:#dccaa2;--p0:#7a7380;--p1:#1f6fb2;--p2:#c8361f;--p3:#6a3fd6;--p4:#c8175f;--p5:#b8860b}
+:root,:root[data-ndr=light]{color-scheme:light!important;--wall:#e9dcef;--ink:#2a1230;--soft:#6c5672;--panel:#dccae6;--edge:#2a1230;--shadow:#2a123055;--acc:#c8175f;--bad:#b3261e;--line:#c4acd3;--hdr:#cdb6db;--hdrink:#2a1230;--hdracc:#c8175f}
+:root[data-ndr=dark]{color-scheme:dark!important;--wall:#1d0e22;--ink:#f6edf8;--soft:#bca9c2;--panel:#120818;--edge:#4a2f55;--shadow:#00000088;--acc:#ff5c9a;--bad:#ff8a80;--line:#3e2747;--hdr:#2a1230;--hdrink:#f6edf8;--hdracc:#ff5c9a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:22px/1.2 "VT323",monospace;overflow-x:clip}
+.sk{font-family:"Silkscreen",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+button{font:13px "Silkscreen",monospace;letter-spacing:.08em;text-transform:uppercase;min-height:44px;padding:0 16px;border:3px solid var(--edge);background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+button.main{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input{font:24px "VT323",monospace;min-height:48px;padding:0 12px;border:3px solid var(--edge);background:var(--panel);color:var(--ink);width:100%;border-radius:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;background:var(--hdr);color:var(--hdrink);--acc:var(--hdracc);padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(18px,3vw,32px)}
+@media(max-width:600px){.top{padding-top:60px}}
+.tbtn{position:absolute;top:12px;right:max(5vw,16px);min-height:36px;padding:0 12px;font-size:11px;background:var(--hdr);color:var(--hdrink);border-color:var(--hdrink);box-shadow:3px 3px 0 var(--shadow)}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;justify-content:space-between}
+.ttl{display:flex;flex-wrap:wrap;gap:0 .28em;font:700 clamp(32px,5.4vw,56px)/1.05 "Libre Caslon Text",serif;margin:0}
+.ttl .wd{display:flex}.ttl .wd>span{display:flex;flex-direction:column;align-items:center}
+.ttl small{font:400 .36em/1 "Silkscreen",monospace;color:var(--acc);margin-bottom:.3em}
+.by{margin:12px 0 0;font:400 13px "Silkscreen",monospace;letter-spacing:.08em;opacity:.85}
+</style>
+<header class="top"><button id="theme" class="tbtn" type="button" aria-label="Switch color theme">Dark mode</button><div class="in">
+  <div><h1 class="ttl" aria-label="Krillion: The Logic of Poetry"><span class="wd"><span><small>/</small>Kril</span><span><small>u</small>li</span><span><small>u</small>on:</span></span><span class="wd"><span><small>u</small>The</span></span><span class="wd"><span><small>/</small>Log</span><span><small>u</small>ic</span></span><span class="wd"><span><small>u</small>of</span></span><span class="wd"><span><small>/</small>Po</span><span><small>u</small>e</span><span><small>u</small>try</span></span></h1>
+  <p class="by">by Paula Fregene and Ejean Kuo</p></div>
+</div></header>
+
+<style>
+.desk{position:relative;overflow:hidden}
+#room{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.stage{position:relative;max-width:1240px;margin:0 auto;padding:88px max(5vw,16px) 92px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,40px);align-items:stretch}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr);padding-top:64px;padding-bottom:72px}}
+.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--shadow);padding:clamp(16px,2.6vw,26px);min-height:470px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.sq{display:flex;gap:4px}.sq i{width:16px;height:16px;border:2px solid var(--edge);background:var(--panel)}.sq i.now{background:var(--acc)}
+.score{background:var(--edge);color:#f6edf8;padding:2px 10px 4px;text-align:right}.score b{display:block;font:400 28px/1 "VT323";color:#f0c040}
+.kick{margin:0 0 6px;color:var(--acc)}
+.prompt{font-size:clamp(28px,3.6vw,36px);line-height:1.05;margin:0 0 10px}
+.prompt em{font-style:normal;color:var(--acc)}
+.sub{color:var(--soft);margin:0 0 16px;font-size:21px}
+.marks{font-size:40px;letter-spacing:.3em;color:var(--acc);margin:0 0 10px}
+.timer{height:12px;border:2px solid var(--edge);margin-bottom:18px;padding:1px}.timer b{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--acc) 0 9px,transparent 9px 12px)}
+.row{display:flex;gap:10px}.row button{flex:none}
+.msg{min-height:26px;margin:10px 0 0;font-size:21px}.msg.bad{color:var(--bad)}
+.big{font-size:clamp(44px,6vw,60px);line-height:1;margin:4px 0}
+.pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--edge);padding:2px 10px}
+.sw{display:inline-block;width:14px;height:14px;border:2px solid var(--edge);flex:none}
+.ladder{margin-top:14px;border:3px solid var(--edge)}
+.rung{display:grid;grid-template-columns:16px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 10px;border-top:2px solid var(--line);font-size:21px}
+.rung:first-child{border-top:0}.rung .ex{color:var(--soft);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.res .prompt{margin:0}.res .big{margin:0}
+.rung.me{background:var(--line)}.rung .pts{text-align:right;white-space:nowrap}
+.you{color:var(--acc)}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin:16px 0 20px;font-size:20px}
+.legend span{display:flex;gap:8px;align-items:center}
+.sum{width:100%;border-collapse:collapse;margin:12px 0;font-size:20px}.sum td{padding:6px 4px;border-bottom:2px solid var(--line)}.sum td:last-child{text-align:right;white-space:nowrap}
+.fade{animation:f .3s steps(4)}@keyframes f{from{opacity:0}}
+</style>
+<style>
+.sheet{position:relative;background:var(--paper);color:#2b2230;padding:26px clamp(18px,3vw,34px) 30px;box-shadow:6px 6px 0 var(--shadow),inset 0 0 0 3px #f8f0dc,inset 0 0 0 6px #e2d2ac;min-height:470px}
+.sheet h2{font:400 12px "Silkscreen",monospace;letter-spacing:.14em;color:#8a6a5a;margin:0 0 14px;text-transform:uppercase}
+.lines{background:repeating-linear-gradient(transparent 0 47px,var(--rule) 47px 49px);font-size:clamp(20px,2.3vw,25px);line-height:49px}
+.ln{min-height:49px;position:relative;white-space:normal}
+.ln .w{text-decoration:none}.ln .w.slant{text-decoration:underline dotted 2px}
+.ln.ghost{color:#b9a98a}.ln.todo{color:#cdbb95}
+.ln .cur{color:var(--acc);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.sig{text-align:right;font-size:22px;color:#8a6a5a;margin-top:6px;min-height:28px}
+#quill{position:absolute;width:48px;height:96px;image-rendering:pixelated;pointer-events:none;transition:left .5s steps(6),top .5s steps(6);z-index:2}
+.gloss{font-size:18px;line-height:1.15;color:#8a6a2a;margin:-4px 0 8px;padding:4px 10px;border-left:3px solid var(--p5);background:#f6ecd2}
+.gloss b{font-weight:400;color:var(--p5);text-decoration:underline 2px}
+.gloss .sk{font-size:9px;color:#8a6a5a;display:block;margin-bottom:2px}
+</style>
+<section class="desk" aria-label="Game">
+<canvas id="room" width="320" height="180" aria-hidden="true"></canvas>
+<div class="stage">
+  <div class="panel" id="game" aria-live="polite">
+    <p class="kick sk">Loading</p>
+    <p class="prompt">Filling the inkwell…</p>
+    <p class="sub" id="prog">Fetching 47,000 words with their stresses, rhymes and meanings.</p>
+  </div>
+  <div class="sheet" id="sheet">
+    <canvas id="quill" width="12" height="24" aria-hidden="true"></canvas>
+    <h2>A poem in seven answers</h2>
+    <div class="lines" id="lines"></div>
+    <div class="sig" id="sig"></div>
+  </div>
+</div>
+</section>
+
+<style>
+.below{max-width:1240px;margin:0 auto;padding:clamp(24px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start}
+@media(max-width:860px){.below{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--panel);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--shadow);padding:18px 20px}
+.board h2{font:400 14px "Silkscreen",monospace;letter-spacing:.12em;margin:0 0 4px;text-transform:uppercase}
+.board ol{list-style:none;padding:0;margin:12px 0 0;counter-reset:n}
+.board li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:2px solid var(--line);counter-increment:n}
+.board li::before{content:counter(n);color:var(--acc);width:1.3em}
+.board li b{margin-left:auto;font-weight:400}
+.note{font-size:19px;color:var(--soft);margin:0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;font-size:20px;color:var(--soft)}
+.notes h3{font:400 13px "Silkscreen",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin:0 0 6px}.notes p{margin:0}
+</style>
+<div class="below">
+  <aside class="board">
+    <h2>Leaderboard</h2>
+    <p class="note" id="bsrc">Best single run per player.</p>
+    <ol id="blist"><li style="color:var(--soft)">No scores yet. Be the first.</li></ol>
+  </aside>
+  <div class="notes">
+    <div><h3>How it works</h3><p>Each prompt comes from a poem: a rhyme, a rhythm, a sound, a simile, a metaphor or a personification. Your answer has to be true, checked against the CMU Pronouncing Dictionary and WordNet. Then it's written into your poem, in place of the poet's word.</p></div>
+    <div><h3>The six inks</h3><p>The less obvious your word, the rarer the ink: faded grey for Dull (10), blue for Schoolbook (30), red for Rare verse (60), purple for Lost verse (85), pink for One in a quatrain (100), and gold for the poet's own word (150). Slant rhymes score half and get a dotted underline.</p></div>
+    <div><h3>Sources</h3><p>Pronunciations from the CMU Pronouncing Dictionary, word frequencies from wordfreq, word meanings from WordNet. Every poem quoted is in the public domain. A fan-made poetry game inspired by Krillion, not affiliated with it.</p></div>
+  </div>
+</div>
+
+<script>
+{
+const CONFIG={SUPABASE_URL:"",SUPABASE_ANON_KEY:""};
+const RUN=7,SECS=25;
+const P=[
+{t:"rhyme",w:"away",dull:["day","say","way","stay","play","may"],poet:{w:"decay",by:"Edwin Arlington Robinson",of:"The House on the Hill",q:"There is ruin and [decay]\nIn the House on the Hill:\nThey are all gone away,",n:"A villanelle repeats two refrains, so Robinson needed seven rhymes for “away”: gray, to-day, stray, fancy-play, decay. The form pushes a poet past the dull ones, and the last rhyme he reaches is “decay.”"}},
+{t:"rhyme",w:"cheeks",dull:["weeks","seeks","speaks","peaks"],poet:{w:"reeks",by:"William Shakespeare",of:"Sonnet 130",q:"And in some perfumes is there more delight\nThan in the breath that from my mistress [reeks].",n:"Love sonnets of the time praised rosy cheeks and sweet breath. Shakespeare pairs the cliché “cheeks” with the deflating “reeks,” so the anti-love-poem lands right on the rhyme."}},
+{t:"rhyme",w:"room",dull:["doom","tomb","gloom","bloom"],poet:{w:"storm",by:"Emily Dickinson",of:"I heard a Fly buzz – when I died –",q:"The Stillness in the Room\nWas like the Stillness in the Air –\nBetween the Heaves of [Storm] –",n:"Not a true rhyme. The game would mark “Storm” wrong. Dickinson's rhymes keep almost arriving, the way the expected moment of death in this poem never quite comes."}},
+{t:"rhyme",w:"eye",dull:["my","by","high","sky","why","die"],poet:{w:"symmetry",by:"William Blake",of:"The Tyger",q:"What immortal hand or eye,\nCould frame thy fearful [symmetry]?",n:"“Eye” and “symmetry” only half chime. In a poem asking what hand could frame the tiger, the rhyme itself fails to close the frame."}},
+{t:"rhyme",w:"cloud",dull:["loud","proud","allowed"],poet:{w:"crowd",by:"William Wordsworth",of:"I wandered lonely as a cloud",q:"I wandered lonely as a cloud\nThat floats on high o'er vales and hills,\nWhen all at once I saw a [crowd],",n:"The rhyme performs the poem's turn: the lonely “cloud” is answered by a “crowd” of daffodils. Solitude finds company inside the sound."}},
+{t:"rhyme",w:"behold",dull:["old","gold","told","hold"],poet:{w:"cold",by:"William Shakespeare",of:"Sonnet 73",q:"That time of year thou mayst in me behold\nWhen yellow leaves, or none, or few, do hang\nUpon those boughs which shake against the [cold],",n:"The rhyme ties seeing to cold: what the beloved is asked to look at is age itself, a winter coming on."}},
+{t:"rhyme",w:"minds",dull:["kinds","winds"],poet:{w:"finds",by:"William Shakespeare",of:"Sonnet 116",q:"Let me not to the marriage of true minds\nAdmit impediments. Love is not love\nWhich alters when it alteration [finds],",n:"The rhyme sits inside a knot of repetition (love/love, alters/alteration). True love, the sonnet argues, doesn't change with whatever it finds."}},
+{t:"rhyme",w:"kings",dull:["rings","sings","wings","brings"],poet:{w:"things",by:"Percy Bysshe Shelley",of:"Ozymandias",q:"Which yet survive, stamped on these lifeless [things],\n…\nMy name is Ozymandias, King of Kings;",n:"Shelley rhymes the tyrant's boast, “King of Kings,” with “lifeless things.” The rhyme quietly wins the argument against him."}},
+{t:"rhyme",w:"despair",dull:["there","where","air","care","hair"],poet:{w:"bare",by:"Percy Bysshe Shelley",of:"Ozymandias",q:"Look on my Works, ye Mighty, and despair!\nNothing beside remains. Round the decay\nOf that colossal Wreck, boundless and [bare]",n:"The command to despair is answered by bare sand. The rhyme turns the king's threat into a description of his own ruin."}},
+{t:"rhyme",w:"hogs",dull:["logs","frogs","jogs"],poet:{w:"dogs",by:"Claude McKay",of:"If We Must Die",q:"If we must die, let it not be like hogs\nHunted and penned in an inglorious spot,\nWhile round us bark the mad and hungry [dogs],",n:"McKay's 1919 sonnet rhymes two animal images, the hunted and the hunters, and the rest of the poem refuses both: “like men we'll face the murderous, cowardly pack.”"}},
+{t:"rhyme",w:"bells",dull:["tells","sells","wells","spells"],poet:{w:"shells",by:"Wilfred Owen",of:"Anthem for Doomed Youth",q:"No mockeries now for them; no prayers nor bells;\nNor any voice of mourning save the choirs,—\nThe shrill, demented choirs of wailing [shells];",n:"Church bells give way to artillery shells. The only funeral music these soldiers get is the sound of the weapons that killed them."}},
+{t:"rhyme",w:"hundred",dull:["wondered"],poet:{w:"blundered",by:"Alfred, Lord Tennyson",of:"The Charge of the Light Brigade",q:"Not though the soldier knew\nSomeone had [blunder'd].\n…\nRode the six hundred.",n:"“Hundred” and “blunder'd” only nearly rhyme, a slant rhyme this game scores at half. The near-miss fits a charge launched by a garbled order."}},
+{t:"rhyme",w:"buzz",dull:["was","because"],poet:{w:"does",by:"Edward Lear",of:"There was an Old Man in a tree",q:"When they said, ‘Does it buzz?’\nHe replied, ‘Yes, it [does]!’",n:"Lear rhymes the question with its own answer. In a limerick, the rhyme is the punchline."}},
+{t:"rhyme",w:"moth",dull:[],poet:{w:"cloth",by:"Robert Frost",of:"Design",q:"On a white heal-all, holding up a moth\nLike a white piece of rigid satin [cloth]",n:"The dead moth rhymes with satin cloth, the stuff of coffin linings. A soft rhyme for a sinister image."}},
+{t:"rhyme",w:"brain",dull:["pain","again","rain","train","main"],poet:{w:"remain",by:"Anne Bradstreet",of:"The Author to Her Book",q:"Thou ill-formed offspring of my feeble brain,\nWho after birth didst by my side [remain],",n:"Bradstreet treats her book as a child that should have stayed home. The rhyme insists it “remain,” though it was published without her permission."}},
+{t:"rhyme",w:"fro",dull:["go","so","know","though","no"],poet:{w:"through",by:"Emily Dickinson",of:"I felt a Funeral, in my Brain",q:"And Mourners to and fro\nKept treading – treading – till it seemed\nThat Sense was breaking [through] –",n:"“Fro” and “through” share no vowel, so this is a slant rhyme. The sound gives way just as “Sense” does."}},
+{t:"rhyme",w:"this",dull:["miss","kiss"],poet:{w:"is",by:"John Donne",of:"The Flea",q:"Mark but this flea, and mark in this,\nHow little that which thou deniest me [is];",n:"“This/is” is a slant rhyme of two tiny words. Donne's whole seduction argument rests on how little something is."}},
+{t:"rhyme",w:"short",dull:["sport","court","report"],poet:{w:"sort",by:"Samuel Taylor Coleridge",of:"Metrical Feet",q:"Trochee trips from long to short;\nFrom long to long in solemn [sort]",n:"A poem written to teach his son meter. Each line performs the foot it names."}},
+{t:"rhyme",w:"dress",dull:["yes","less","mess","press"],poet:{w:"wantonness",by:"Robert Herrick",of:"Delight in Disorder",q:"A sweet disorder in the dress\nKindles in clothes a [wantonness];",n:"The rhyme falls on an unstressed syllable, so it's a little out of place. A poem praising disorder lets its rhyme come slightly undone."}},
+{t:"stress",pat:"/u",label:"DUM-da (a trochee)",poet:{w:"trochee",by:"Samuel Taylor Coleridge",of:"Metrical Feet",q:"[Trochee] trips from long to short;",n:"The word “trochee” is itself a trochee: TRO-chee. Coleridge's line opens by naming the foot and performing it at once."}},
+{t:"stress",pat:"u/",label:"da-DUM (an iamb)",poet:{w:"despair",by:"Percy Bysshe Shelley",of:"Ozymandias",q:"Look on my Works, ye Mighty, and [despair]!",n:"Iambic pentameter ends on a stressed beat, so the tyrant's last word lands with full weight on “-spair.”"}},
+{t:"stress",pat:"/uu",label:"DUM-da-da (a dactyl)",poet:{w:"funeral",by:"Emily Dickinson",of:"I felt a Funeral, in my Brain",q:"I felt a [Funeral], in my Brain,",n:"The dictionary says FU-ne-ral, a dactyl. But Dickinson's line is iambic and wants it squeezed to “fun'ral.” The word fits only by being compressed."}},
+{t:"stress",pat:"uu/",label:"da-da-DUM (an anapest)",pl:"With a leap and a bound the swift ___ throng",poet:{w:"",by:"Samuel Taylor Coleridge",of:"Metrical Feet",q:"With a leap and a bound the swift Anapaests throng;",n:"Fun fact: the word “anapest” is itself a dactyl (AN-a-pest). Coleridge builds his anapests out of small words instead: with a LEAP and a BOUND."}},
+{t:"stress",pat:"u/u",label:"da-DUM-da (an amphibrach)",pl:"There was an Old Man who ___",poet:{w:"",by:"Edward Lear",of:"There was an Old Man who supposed",q:"There was an Old Man who supposed,\nThat the street door was partially closed;",n:"Limericks are often scanned as amphibrachs, a stress in the middle of each three-beat group: there WAS an | old MAN who | sup-POSED."}},
+{t:"allit",ph:"S",show:"summer and sun",ex:["summer","sun"],poet:{w:"soft",by:"William Langland",of:"Piers Plowman",q:"In a somer seson, whan [softe] was the sonne,",n:"Middle English alliterative verse doesn't rhyme or count syllables. Each line is held together by stressed words that share a first sound."}},
+{t:"allit",ph:"K",show:"carrion",ex:["carrion"],poet:{w:"comfort",by:"Gerard Manley Hopkins",of:"No, I'll not, carrion comfort",q:"Not, I'll not, carrion [comfort], Despair, not feast on thee;",n:"Hopkins packs stresses and repeated sounds together. “Carrion comfort” makes despair sound like something rotting that you could feed on."}},
+{t:"allit",ph:"R",show:"rifles' rapid",ex:["rifles","rapid"],poet:{w:"rattle",by:"Wilfred Owen",of:"Anthem for Doomed Youth",q:"Only the stuttering rifles' rapid [rattle]",n:"The repeated R and T sounds imitate machine-gun fire. Alliteration as onomatopoeia."}},
+{t:"fig",kind:"Simile",need:"concrete",line:"I wandered lonely as a ___",label:"Finish the simile with a concrete thing: an object, animal, plant, place or person.",ex:["lonely"],dull:["bird","ghost","star","dog","child","rock","stone"],poet:{w:"cloud",by:"William Wordsworth",of:"I wandered lonely as a cloud",q:"I wandered lonely as a [cloud]\nThat floats on high o'er vales and hills,",n:"A cloud is lonely but also free and high up, so the simile makes solitude sound like a vantage point, not a misery. It also sets up the turn when the cloud finds a crowd of daffodils."}},
+{t:"fig",kind:"Simile",need:"concrete",line:"What passing-bells for these who die as ___?",label:"Finish the simile with a concrete thing: an object, animal, plant, place or person.",dull:["dogs","animals","flies","rats","sheep","men"],poet:{w:"cattle",by:"Wilfred Owen",of:"Anthem for Doomed Youth",q:"What passing-bells for these who die as [cattle]?",n:"Cattle die in herds, unnamed and unmourned, at the slaughterhouse. One plain word strips the soldiers' deaths of every heroic idea."}},
+{t:"fig",kind:"Simile",need:"concrete",line:"My mistress' eyes are nothing like the ___",label:"Finish the (anti-)simile with a concrete thing.",dull:["stars","moon","sea","sky","ocean"],poet:{w:"sun",by:"William Shakespeare",of:"Sonnet 130",q:"My mistress' eyes are nothing like the [sun];",n:"An anti-simile. Love poets compared eyes to suns constantly, and Shakespeare opens by refusing the comparison. He mocks the convention instead of using it."}},
+{t:"fig",kind:"Simile",need:"concrete",line:"My love is like to ___, and I to fire",label:"Finish the simile with a concrete thing that answers “fire.”",ex:["fire"],dull:["water","rain","snow","stone","rose"],poet:{w:"ice",by:"Edmund Spenser",of:"Amoretti XXX",q:"My love is like to [ice], and I to fire:",n:"The classic Petrarchan pair: a cold beloved, a burning lover. The sonnet's puzzle is that her ice doesn't melt from his heat, and his fire isn't put out by her cold."}},
+{t:"fig",kind:"Simile",need:"concrete",line:"Hair— silver-gray, like streams of ___",label:"Finish the simile with a concrete thing.",ex:["hair","streams"],dull:["silver","snow","rain","water","light"],poet:{w:"stars",by:"Jean Toomer",of:"Face",q:"Hair—\nsilver-gray,\nlike streams of [stars],",n:"Toomer's portrait of an aging woman starts in beauty: gray hair becomes starlight. The poem then moves to pain, so the opening simile makes what follows hurt more."}},
+{t:"fig",kind:"Metaphor",need:"concrete",line:"Brows— recurved ___",label:"Make the eyebrows into something else: name a concrete thing.",ex:["brows"],dull:["arches","bows","moons","bridges","lines"],poet:{w:"canoes",by:"Jean Toomer",of:"Face",q:"Brows—\nrecurved [canoes]\nquivered by the ripples blown by pain,",n:"No “like,” just the swap: brows are canoes. The metaphor then keeps going, since canoes ride ripples, so grief becomes water moving across her face."}},
+{t:"fig",kind:"Metaphor",need:"concrete",line:"Thou ill-formed ___ of my feeble brain",label:"Bradstreet is addressing her book. Name what she calls it: a concrete thing or person.",dull:["child","baby","son","daughter","creature"],poet:{w:"offspring",by:"Anne Bradstreet",of:"The Author to Her Book",q:"Thou ill-formed [offspring] of my feeble brain,",n:"The book is her child. Every later image follows from that: washing its face, dressing it, sending it out into the world in rags."}},
+{t:"fig",kind:"Metaphor",need:"concrete",line:"This flea is you and I, and this / Our marriage ___",label:"Turn the flea into something else: name a concrete thing.",ex:["flea","marriage"],dull:["home","house","ring","church","vow"],poet:{w:"bed",by:"John Donne",of:"The Flea",q:"This flea is you and I, and this\nOur marriage [bed], and marriage temple is;",n:"Donne's metaphor is outrageous on purpose. Their blood has mixed inside the flea, so it's already their marriage bed, and killing it would be sacrilege."}},
+{t:"fig",kind:"Metaphor",need:"concrete",line:"Futile – the winds – / To a Heart in ___",label:"The heart is a ship. Name the concrete place it has reached.",ex:["heart","winds"],dull:["home","love","heaven","harbor"],poet:{w:"port",by:"Emily Dickinson",of:"Wild Nights – Wild Nights!",q:"Futile – the winds –\nTo a Heart in [port] –",n:"The heart becomes a ship in harbor, safe from the storm. The metaphor turns desire into arrival: no need for compass or chart anymore."}},
+{t:"fig",kind:"Personification",need:"feeling",line:"Only the monstrous ___ of the guns",label:"Give the guns a human feeling.",ex:["monstrous","guns"],dull:["fear","rage","hate","fury","sound"],poet:{w:"anger",by:"Wilfred Owen",of:"Anthem for Doomed Youth",q:"Only the monstrous [anger] of the guns.",n:"The guns are the only ones who feel anything at these funerals, and what they feel is rage. Human mourning has been replaced by machines' fury."}},
+{t:"fig",kind:"Personification",need:"humanverb",form:"ing",line:"Only the ___ rifles' rapid rattle",label:"Give the rifles a human action, as an -ing word.",ex:["rifles","rapid","rattle"],dull:["screaming","crying","shouting","talking","roaring"],poet:{w:"stuttering",by:"Wilfred Owen",of:"Anthem for Doomed Youth",q:"Only the [stuttering] rifles' rapid rattle\nCan patter out their hasty orisons.",n:"Rifles stutter like a frightened person trying to speak, and they “patter out” prayers. The guns perform the funeral rites nobody else is there to say."}},
+{t:"fig",kind:"Personification",need:"body",line:"Ten thousand saw I at a glance, / Tossing their ___ in sprightly dance",label:"The daffodils get a human body part. Name it.",ex:["dance"],dull:["arms","hands","hair","heads"],poet:{w:"heads",by:"William Wordsworth",of:"I wandered lonely as a cloud",q:"Ten thousand saw I at a glance,\nTossing their [heads] in sprightly dance.",n:"Flower heads become human heads. The daffodils turn into a crowd of dancers, the company the lonely speaker was missing."}},
+{t:"fig",kind:"Personification",need:"humanverb",form:"s",line:"And this same flower that ___ today / Tomorrow will be dying",label:"Give the flower a human action that ends in -s, like “laughs.”",ex:["dying"],dull:["laughs","cries","sings","dances","weeps"],poet:{w:"smiles",by:"Robert Herrick",of:"To the Virgins, to Make Much of Time",q:"And this same flower that [smiles] today\nTomorrow will be dying.",n:"A smiling flower is a young person in disguise. The personification makes the carpe diem warning land on the reader: you are the flower."}},
+{t:"fig",kind:"Personification",need:"body",line:"Into the ___ of Death, / Into the mouth of hell",label:"Give Death a body part.",ex:["mouth"],dull:["arms","hands","eyes","teeth"],poet:{w:"jaws",by:"Alfred, Lord Tennyson",of:"The Charge of the Light Brigade",q:"Into the [jaws] of Death,\nInto the mouth of hell",n:"Death becomes a beast that swallows the brigade whole. Jaws, not arms: the image is of being eaten."}},
+{t:"fig",kind:"Personification",need:"humanverb",line:"Not, I'll not, carrion comfort, Despair, not ___ on thee",label:"Despair is a person here. Give it a human action.",ex:["comfort"],dull:["feed","prey","sit","lean"],poet:{w:"feast",by:"Gerard Manley Hopkins",of:"No, I'll not, carrion comfort",q:"Not, I'll not, carrion comfort, Despair, not [feast] on thee;",n:"Hopkins addresses Despair as a person, then refuses to feast on it as if it were carrion. The speaker won't let the comfort of giving up eat him alive."}},
+{t:"line",pat:"u/",line:"That time of year thou mayst in me ___",label:"two syllables, da-DUM",poet:{w:"behold",by:"William Shakespeare",of:"Sonnet 73",q:"That time of year thou mayst in me [behold]",n:"The line is perfect iambic pentameter, and the slot needs an iamb. Shakespeare picks a word of looking: the whole sonnet asks the beloved to see age clearly."}},
+{t:"line",pat:"/",rhyme:"night",line:"Tyger Tyger, burning ___",label:"one stressed syllable that rhymes with “night”",poet:{w:"bright",by:"William Blake",of:"The Tyger",q:"Tyger Tyger, burning [bright],\nIn the forests of the night;",n:"Blake takes the most obvious rhyme available. The strangeness lives in the hammering trochaic meter and in that spelling, “Tyger.”"}},
+{t:"line",pat:"/",rhyme:"today",line:"Gather ye rosebuds while ye ___",label:"one stressed syllable that rhymes with “today”",poet:{w:"may",by:"Robert Herrick",of:"To the Virgins, to Make Much of Time",q:"Gather ye rosebuds while ye [may],\nOld Time is still a-flying;\nAnd this same flower that smiles [today]",n:"“May” (possibility) rhymes with “today” (deadline). The whole carpe diem argument fits in two words."}}
+];
+const TIERS=[{min:4.5,pts:10,name:"Dull",what:"what everyone says"},{min:3.7,pts:30,name:"Schoolbook",what:"a solid, expected answer"},{min:3.0,pts:60,name:"Rare verse",what:"most players won't think of it"},{min:2.3,pts:85,name:"Lost verse",what:"a line almost nobody finds"},{min:-99,pts:100,name:"One in a quatrain",what:"almost nobody gets here"}];
+const CONCRETE=new Set("artifact animal plant object food substance body phenomenon person location event shape".split(" ").map(x=>"noun."+x));
+const HUMAN_V=new Set("communication emotion cognition social creation body consumption competition".split(" ").map(x=>"verb."+x));
+const HUMAN_OK=new Set("dance danced dances dancing march marched marches marching kneel kneels kneeling knelt stroll strolls strolling strolled wander wanders wandering wandered tiptoe tiptoes stagger staggers staggering staggered limp limps limping limped strut struts strutting waltz waltzes waltzing waltzed bow bows bowing bowed kiss kisses kissing kissed hug hugs hugging hugged clap claps clapping clapped wink winks winking winked nod nods nodding nodded shrug shrugs shrugging shrugged chatter chatters chattering chattered sulk sulks sulking sulked beckon beckons beckoning beckoned".split(" "));
+const HUMAN_NO=new Set("blow blows blowing blew blown".split(" "));
+const BODY_OK=new Set("arm arms hand hands eye eyes heart hearts lip lips foot feet face faces head heads neck necks back backs finger fingers tongue tongues mouth mouths palm palms fist fists cheek cheeks brow brows knee knees".split(" "));
+const NEED={
+  concrete:{what:"a concrete thing",hint:"Try an object, animal, plant, place, substance or person.",ok:e=>CONCRETE.has(e.n)},
+  humanverb:{what:"a human action",hint:"Try something only a person does: speak, feel, think, laugh, weep.",ok:(e,w)=>!HUMAN_NO.has(w)&&(HUMAN_OK.has(w)||HUMAN_V.has(e.v))},
+  feeling:{what:"a human feeling",hint:"Try an emotion, like anger or grief.",ok:e=>e.n==="noun.feeling"},
+  body:{what:"a body part",hint:"Try a part of a body: hands, eyes, teeth.",ok:(e,w)=>e.n==="noun.body"||BODY_OK.has(w)}
+};
+const stressOk=(s,pat)=>s.length===pat.length&&[...s].every((d,i)=>d==="2"||(d==="1")===(pat[i]==="/"));
+const vowel=r=>r.split(" ")[0],coda=r=>r.split(" ").slice(1).join(" ");
+function rhymeKind(e,target){
+  const T=D.get(target);if(!T)return 0;let best=0;
+  for(const a of e.p)for(const b of T.p){if(a.r===b.r)return 2;const la=a.r.split(" ").pop(),lb=b.r.split(" ").pop();if((vowel(a.r)===vowel(b.r)&&la===lb)||(coda(a.r)&&coda(a.r)===coda(b.r)))best=1}
+  return best;
+}
+function check(p,w){
+  const e=D.get(w);
+  if(!e)return {ok:0,why:"That word isn't in the dictionary. Try another."};
+  if(p.t==="rhyme"){
+    if(w===p.w||w.endsWith(p.w)||p.w.endsWith(w))return {ok:0,why:"Rhyming a word with itself doesn't count."};
+    const k=rhymeKind(e,p.w);return k?{ok:1,slant:k===1}:{ok:0,why:`“${w}” doesn't rhyme with “${p.w}”.`};
+  }
+  if(p.t==="stress")return e.p.some(x=>stressOk(x.s,p.pat))?{ok:1}:{ok:0,why:`“${w}” is ${e.p[0].s.replace(/1/g,"/").replace(/0/g,"u").replace(/2/g,"\\").split("").join(" ")}, not ${p.pat.split("").join(" ")}.`};
+  if(p.t==="allit"){if(p.ex.includes(w))return {ok:0,why:"That one's already in the prompt."};return e.p.some(x=>x.f===p.ph)?{ok:1}:{ok:0,why:`“${w}” starts with a different sound.`}}
+  if(p.t==="fig"){
+    if(p.ex&&p.ex.includes(w))return {ok:0,why:"That word is already in the line."};
+    if(p.form==="ing"&&!w.endsWith("ing"))return {ok:0,why:"The slot needs an -ing word, like “weeping.”"};
+    if(p.form==="s"&&(!/[^s]s$/.test(w)))return {ok:0,why:"The slot needs a word ending in -s, like “laughs.”"};
+    const R=NEED[p.need];return R.ok(e,w)?{ok:1}:{ok:0,why:`“${w}” isn't ${R.what}. ${R.hint}`};
+  }
+  if(p.t==="line"){
+    if(!e.p.some(x=>stressOk(x.s,p.pat)))return {ok:0,why:`“${w}” doesn't fit the beat: the slot needs ${p.label.split(" that")[0]}.`};
+    if(p.rhyme){if(w===p.rhyme)return {ok:0,why:"Rhyming a word with itself doesn't count."};const k=rhymeKind(e,p.rhyme);if(!k)return {ok:0,why:`“${w}” doesn't rhyme with “${p.rhyme}”.`};return {ok:1,slant:k===1}}
+    return {ok:1};
+  }
+}
+const syl=e=>e.p[0].s.length;
+function guess(p,w){
+  const e=D.get(w);let g=e.z;const tw=p.t==="rhyme"?p.w:p.rhyme,T=tw&&D.get(tw);
+  if(T){g-=0.9*Math.max(0,syl(e)-syl(T));if(tw.length>=3&&w.slice(-3)===tw.slice(-3))g+=0.4}
+  return g;
+}
+function tierIdx(p,w){if(p.dull&&p.dull.includes(w))return 0;const g=guess(p,w);return TIERS.findIndex(t=>g>=t.min)}
+function score(p,w,c){
+  if(p.poet.w&&w===p.poet.w)return {pts:POET,tier:"Poet's choice",k:5};
+  if(!c.ok)return {pts:0,tier:"No score",k:-1};
+  const k=tierIdx(p,w);let pts=TIERS[k].pts,tier=TIERS[k].name;
+  if(c.slant){pts=Math.round(pts/2);tier="Slant rhyme · "+tier+" at half"}
+  return {pts,tier,k};
+}
+function examples(p){
+  const B=TIERS.map(()=>[]);let n=0;
+  const sl=[];for(const [w] of D){if(w===p.poet.w)continue;const c=check(p,w);if(c.ok){if(c.slant)sl.push(w);else{n++;B[tierIdx(p,w)].push([w,guess(p,w)])}}}
+  if(n<6)for(const w of sl)B[tierIdx(p,w)].push([w,guess(p,w)]);
+  B[0].sort((a,b)=>b[1]-a[1]);for(let i=1;i<B.length;i++)B[i].sort(()=>Math.random()-.5);
+  return {B:B.map(b=>b.slice(0,3).map(x=>x[0])),n};
+}
+function promptHTML(p){
+  if(p.t==="rhyme")return {k:"Rhyme",q:`Name a word that rhymes with <em>${esc(p.w)}</em>`,s:"True rhymes score full points. Slant rhymes score half."};
+  if(p.t==="stress")return {k:"Rhythm",q:`Name a word with the rhythm <em>${esc(p.label)}</em>`,s:"Single words only. u = unstressed, / = stressed.",m:p.pat.split("").join(" ")};
+  if(p.t==="allit")return {k:"Alliteration",q:`Name a word that alliterates with <em>${esc(p.show)}</em>`,s:"Same opening sound, not just the same letter."};
+  if(p.t==="fig")return {k:p.kind,q:esc(p.line).replace(/\n/g,"<br>").replace("___","<em>_____</em>"),s:esc(p.label)};
+  return {k:"Finish the line",q:esc(p.line).replace("___","<em>_____</em>"),s:`Fill the blank with ${esc(p.label)}.`,m:p.pat.split("").join(" ")};
+}
+const INKS=["var(--p0)","var(--p1)","var(--p2)","var(--p3)","var(--p4)","var(--p5)"];
+const INKNAME=["Faded grey ink","Blue ink","Red ink","Purple ink","Pink ink","Gold ink"];
+const POET=150,MAX=RUN*POET;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const G=$("game");
+let D=new Map(),run=[],idx=0,res=[],tick=null,locked=false,typing=null;
+
+async function load(){
+  try{
+    const r=await fetch("words.json");const total=+r.headers.get("Content-Length")||0;
+    const rd=r.body.getReader();let got=0,chunks=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$("prog").textContent=`Received ${(got/1048576).toFixed(1)} MB${total?" of "+(total/1048576).toFixed(1)+" MB":""}…`}
+    const txt=new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+    let LEX=[];
+    for(const row of JSON.parse(txt)){if(row[0]==="#lex"){LEX=row.slice(1);continue}const [w,z,p,n,v]=row;
+      D.set(w,{z,n:LEX[n]||null,v:LEX[v]||null,p:p.split(";").map(s=>{const [st,rh,f]=s.split("|");return {s:st,r:rh,f}})})}
+    start();
+  }catch(e){G.innerHTML=`<p class="kick sk">Couldn't load</p><p class="prompt">The ink didn't arrive.</p><p class="sub">Reload the page to try again.</p>`}
+}
+
+/* the poem line each answer writes: the poet's line, with the player's word in place of the poet's */
+function poemParts(p){
+  if(p.pl){const [a,b]=p.pl.split("___");return {a,b,cap:false}}
+  const L=p.poet.q.split("\n");const line=(L.find(l=>l.includes("["))||L[0]).replace(/\[(.+?)\](?=.*\[)/,"$1");
+  const m=line.match(/^(.*?)\[(.+?)\](.*)$/);
+  if(!m)return {a:line+" ",b:"",cap:false};
+  return {a:m[1],b:m[3].replace(/\[|\]/g,""),cap:/^[A-Z]/.test(m[2])};
+}
+const capw=(w,cap)=>cap?w[0].toUpperCase()+w.slice(1):w;
+
+function sheet(){
+  const L=$("lines");let h="";
+  for(let i=0;i<RUN;i++){
+    const r=res[i],p=run[i];
+    if(r){const pp=poemParts(p);
+      if(r.w)h+=`<div class="ln" id="ln${i}">${esc(pp.a)}<span class="w${r.slant?" slant":""}" style="color:${INKS[r.k]}">${esc(capw(r.w,pp.cap))}</span>${esc(pp.b)}</div>`;
+      else h+=`<div class="ln ghost" id="ln${i}">${esc(pp.a)}${esc(capw(p.poet.w||"…",pp.cap))}${esc(pp.b)}</div>`}
+    else if(p&&i===idx){const pp=poemParts(p);h+=`<div class="ln" id="ln${i}"><span>${esc(pp.a)}</span><span class="cur">▌</span><span style="color:#cdbb95">${esc(pp.b)}</span></div>`}
+    else h+=`<div class="ln todo" id="ln${i}">· · ·</div>`;
+  }
+  L.innerHTML=h;quillTo(Math.min(idx,RUN-1));
+}
+function quillTo(i,follow){
+  const ln=$("ln"+i),q=$("quill"),S=$("sheet");if(!ln){q.style.display="none";return}
+  q.style.display="";const r=ln.getBoundingClientRect(),s=S.getBoundingClientRect();
+  const span=ln.querySelector(".cur")||ln.lastElementChild||ln;const sr=span.getBoundingClientRect();
+  const x=follow?Math.min(s.width-40,Math.max(10,(sr.right||r.left)-s.left+2)):s.width-30,y=r.top-s.top-60;
+  q.style.left=x+"px";q.style.top=y+"px";
+}
+function writeLine(i,done){
+  const r=res[i],p=run[i],ln=$("ln"+i);if(!ln||!r||!r.w){sheet();done&&done();return}
+  const pp=poemParts(p),word=capw(r.w,pp.cap);ln.innerHTML=`${esc(pp.a)}<span class="w${r.slant?" slant":""}" style="color:${INKS[r.k]}"></span>${esc(pp.b)}`;
+  const sp=ln.querySelector(".w");let n=0;clearInterval(typing);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){sp.textContent=word;quillTo(i);done&&done();return}
+  typing=setInterval(()=>{n++;sp.textContent=word.slice(0,n);quillTo(i,true);if(n>=word.length){clearInterval(typing);setTimeout(()=>quillTo(i),400);done&&done()}},70);
+}
+
+function hud(){
+  const tot=res.reduce((a,r)=>a+r.pts,0);
+  return `<div class="hud"><div><div class="sq" aria-label="Prompt ${Math.min(idx+1,RUN)} of ${RUN}">${Array.from({length:RUN},(_,i)=>{const r=res[i];return `<i class="${!r&&i===idx?"now":""}" style="${r?`background:${r.w?INKS[r.k]:"var(--line)"}`:""}"></i>`}).join("")}</div><div class="sk" style="color:var(--soft);margin-top:6px">Line ${Math.min(idx+1,RUN)} of ${RUN}</div></div>
+  <div class="score"><span class="sk" style="font-size:10px;color:#bca9c2">Score</span><b>${tot}</b></div></div>`;
+}
+function start(){
+  run=[];res=[];idx=0;sheet();
+  G.innerHTML=`<div class="fade"><p class="kick sk">Seven prompts · ${SECS} seconds each</p>
+  <p class="prompt">Write a poem nobody else would write.</p>
+  <p class="sub">Each prompt hands you a line from a poem with one word missing. Any true answer gets written in, but the less obvious your word, the rarer the ink, and the more it scores.</p>
+  <div class="legend">${TIERS.map((t,k)=>`<span><i class="sw" style="background:${INKS[k]}"></i>${t.name} · ${t.pts}</span>`).join("")}<span><i class="sw" style="background:${INKS[5]}"></i>Poet's choice · ${POET}</span></div>
+  <button class="main" id="go">Dip the quill</button></div>`;
+  $("go").onclick=newRun;
+}
+function newRun(){run=[...P].sort(()=>Math.random()-.5).slice(0,RUN);idx=0;res=[];$("sig").textContent="";ask()}
+function ask(){
+  const p=run[idx],h=promptHTML(p);locked=false;sheet();
+  G.innerHTML=`<div class="fade">${hud()}<div class="timer" aria-hidden="true"><b id="bar"></b></div>
+  <p class="kick sk">${h.k}</p><p class="prompt">${h.q}</p>${h.m?`<p class="marks" aria-label="pattern ${h.m}">${h.m}</p>`:""}<p class="sub">${h.s}</p>
+  <form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="one word" aria-label="Your answer"><button class="main">Write</button></form>
+  <p class="msg" id="msg"></p><button id="skip" style="margin-top:8px">Pass</button></div>`;
+  $("ans").focus({preventScroll:true});
+  $("f").onsubmit=ev=>{ev.preventDefault();submit()};
+  $("ans").oninput=()=>{$("msg").textContent="";$("msg").className="msg"};
+  $("skip").onclick=()=>finish(null,{ok:0});
+  clearInterval(tick);const t0=Date.now();
+  tick=setInterval(()=>{const left=SECS-(Date.now()-t0)/1000,b=$("bar");if(b)b.style.width=Math.max(0,Math.ceil(left)/SECS*100)+"%";if(left<=0)finish(null,{ok:0},true)},100);
+}
+function submit(){
+  if(locked)return;const w=$("ans").value.trim().toLowerCase().replace(/[^a-z']/g,"").replace(/'/g,"");
+  const m=$("msg");if(!w){m.textContent="Type a word first.";m.className="msg bad";return}
+  const p=run[idx];const c=check(p,w);
+  if(!c.ok&&w!==p.poet.w){m.textContent=c.why;m.className="msg bad";$("ans").select();return}
+  finish(w,c);
+}
+function finish(w,c,timeout){
+  if(locked)return;locked=true;clearInterval(tick);
+  const p=run[idx],s=w?score(p,w,c):{pts:0,tier:timeout?"Out of time":"Passed",k:-1};
+  res.push({p,w,slant:!!c.slant,...s});const ex=examples(p);const i=idx;
+  sheet();writeLine(i);
+  const you=k=>s.k===k&&w?` <span class="you">◂ you${c.slant?" (half)":""}</span>`:"";
+  const rows=TIERS.map((t,k)=>`<div class="rung${s.k===k?" me":""}"><i class="sw" style="background:${INKS[k]}"></i><span>${t.name}${you(k)}</span><span class="ex">${ex.B[k].map(esc).join(", ")||"—"}</span><span class="pts">${t.pts}</span></div>`).join("")
+   +`<div class="rung${s.k===5?" me":""}"><i class="sw" style="background:${INKS[5]}"></i><span>Poet's choice${you(5)}</span><span class="ex">${esc(p.poet.w||"—")}</span><span class="pts">${POET}</span></div>`;
+  G.innerHTML=`<div class="fade">${hud()}<p class="kick sk">${esc(promptHTML(p).k)}</p>
+  <div class="res"><p class="prompt">${w?`“${esc(w)}”`:timeout?"Out of time.":"You passed."}</p><p class="big">+${s.pts}</p></div>
+  ${w?`<span class="pill"><i class="sw" style="background:${INKS[s.k]}"></i>${esc(s.tier)} · ${INKNAME[s.k]}</span>`:`<span class="pill">The poet's line goes in, faded</span>`}
+  <div class="ladder" aria-label="The six inks, with example answers">${rows}</div>
+  <div style="margin-top:16px"><button class="main" id="nx">${idx+1<RUN?"Next line":"Finish the poem"}</button></div></div>`;
+  const pp=poemParts(p),gl=document.createElement("div");gl.className="gloss";gl.id="gloss";
+  gl.innerHTML=`<span class="sk">${esc(p.poet.by)} wrote · ${esc(p.poet.of)}</span>${esc(pp.a)}<b>${esc(capw(p.poet.w||"…",pp.cap))}</b>${esc(pp.b)}`;
+  $("ln"+i).after(gl);
+  $("nx").focus({preventScroll:true});$("nx").onclick=()=>{clearInterval(typing);idx++;idx<RUN?ask():end()};
+}
+function poemText(){return res.map((r,i)=>{const pp=poemParts(run[i]);return pp.a+capw(r.w||run[i].poet.w||"…",pp.cap)+pp.b}).join("\n")}
+function end(){
+  sheet();
+  const tot=res.reduce((a,r)=>a+r.pts,0),best=res.reduce((a,r)=>r.pts>a.pts?r:a,res[0]);
+  let saved="";try{saved=localStorage.getItem("ndr-nick")||""}catch(e){}
+  $("sig").textContent=saved?"— "+saved:"— you";
+  G.innerHTML=`<div class="fade">${hud()}<p class="kick sk">The poem is finished</p><p class="big">${tot}<span class="sub" style="font-size:24px"> / ${MAX.toLocaleString()}</span></p>
+  ${best&&best.pts?`<p class="sub" style="margin:4px 0 0">Rarest ink: <span style="color:${INKS[best.k]}">“${esc(best.w)}”</span>, ${esc(best.tier)}.</p>`:""}
+  <table class="sum">${res.map(r=>`<tr><td><i class="sw" style="background:${r.w?INKS[r.k]:"var(--line)"};margin-right:8px;vertical-align:-1px"></i>${esc(r.w||"—")} <span class="note">· ${esc(promptHTML(r.p).k)}</span></td><td>${r.pts}</td></tr>`).join("")}</table>
+  <form id="sv" class="row"><input id="nick" maxlength="24" placeholder="Sign your poem" aria-label="Your name for the poem and leaderboard" value="${esc(saved)}"><button class="main">Sign and save</button></form>
+  <p class="msg" id="smsg"></p>
+  <div class="row" style="flex-wrap:wrap"><button id="cp">Copy the poem</button><button id="again">New poem</button></div></div>`;
+  $("again").onclick=newRun;
+  $("cp").onclick=async()=>{const n=$("nick").value.trim();try{await navigator.clipboard.writeText(poemText()+"\n— "+(n||"anonymous"));$("smsg").className="msg";$("smsg").textContent="Poem copied."}catch(e){$("smsg").className="msg bad";$("smsg").textContent="Couldn't copy here. Select the poem on the parchment instead."}};
+  $("nick").oninput=()=>{$("sig").textContent="— "+($("nick").value.trim()||"you")};
+  $("sv").onsubmit=async ev=>{ev.preventDefault();const n=$("nick").value.trim(),m=$("smsg");
+    if(!n){m.textContent="Sign your name first.";m.className="msg bad";return}
+    try{localStorage.setItem("ndr-nick",n)}catch(e){}
+    m.className="msg";m.textContent="Saving…";m.textContent=await Board.save(n,tot);$("sv").querySelector("button").disabled=true};
+}
+
+const Board={mode:"local",list:[],uid:null,db:null,
+  render(){const L=this.list.slice(0,10);$("blist").innerHTML=L.length?L.map(r=>`<li><span>${esc(r.nick)}</span><b>${esc(r.best)} pts</b></li>`).join(""):`<li style="color:var(--soft)">No scores yet. Be the first.</li>`;
+    $("bsrc").textContent={local:"Best poems on this device.",shared:"Best single poem per player, shared with everyone who opens this page.",supa:"Best single poems, shared online."}[this.mode]},
+  local(){try{return JSON.parse(localStorage.getItem("ndr-scores")||"[]")}catch(e){return []}},
+  async init(){
+    this.list=this.local().sort((a,b)=>b.best-a.best);this.render();
+    if(CONFIG.SUPABASE_URL){this.mode="supa";await this.supaLoad();return}
+    if(!window.claude||!window.claude.use)return;
+    try{const db=await claude.use("db"),user=await claude.use("user");const uid=user&&await user.id();if(!db||!uid)return;
+      this.db=db;this.uid=uid;this.mode="shared";this.render();
+      db.collection("scores").orderBy("best","desc").limit(10).onSnapshot(s=>{this.list=s.docs.map(d=>{const x=d.data()||{};return {nick:String(x.nick||"Someone").slice(0,24),best:Math.round(+x.best||0)}});this.render()},()=>{this.mode="local";this.list=this.local();this.render()});
+    }catch(e){}
+  },
+  async save(nick,best){
+    if(this.mode==="supa"){try{await fetch(CONFIG.SUPABASE_URL+"/rest/v1/scores",{method:"POST",headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({nick,best})});await this.supaLoad();return "Signed and saved to the leaderboard."}catch(e){}}
+    if(this.mode==="shared"){try{const ref=this.db.doc("scores/"+this.uid);const cur=await ref.get();const prev=cur.exists?+cur.data().best||0:0;
+      if(best>prev||!cur.exists){await ref.set({nick,best,at:Date.now()});return "Signed and saved to the shared leaderboard."}
+      await ref.set({nick,best:prev,at:Date.now()});return `Signed. Your best is still ${prev}.`}
+      catch(e){this.mode="local"}}
+    const L=this.local(),me=L.find(r=>r.nick===nick);if(me){me.best=Math.max(me.best,best)}else L.push({nick,best});
+    try{localStorage.setItem("ndr-scores",JSON.stringify(L))}catch(e){}
+    this.list=L.sort((a,b)=>b.best-a.best);this.render();return "Signed and saved on this device.";
+  },
+  async supaLoad(){try{const r=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/scores?select=nick,best&order=best.desc&limit=50",{headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY}});
+    const rows=await r.json();const by=new Map();for(const x of rows){const k=String(x.nick).slice(0,24);if(!by.has(k))by.set(k,{nick:k,best:Math.round(+x.best||0)})}this.list=[...by.values()];this.render()}catch(e){}}
+};
+
+/* pixel art: the room behind the desk, the candle, and the quill sprite */
+const Rt=document.documentElement,TB=$("theme");
+const isDark=()=>Rt.dataset.ndr==="dark";
+const room=$("room"),rx=room.getContext("2d");let flick=0;
+function drawRoom(){
+  const S=room.parentElement,PX=4,W=Math.max(80,Math.round(S.clientWidth/PX)),H=Math.max(60,Math.round(S.clientHeight/PX));
+  if(room.width!==W||room.height!==H){room.width=W;room.height=H}
+  const d=isDark(),R=(a,b,w,h,k)=>{rx.fillStyle=k;rx.fillRect(a,b,w,h)};
+  R(0,0,W,H,d?"#1d0e22":"#e9dcef");
+  for(let y=4;y<H-18;y+=8)for(let x=(y/8%2)*4;x<W;x+=8)R(x,y,1,1,d?"#2b1733":"#d9c6e3");
+  const wx=Math.round(W*.06),wy=3;R(wx-1,wy-1,30,18,d?"#4a2f55":"#8a6a7a");R(wx,wy,28,16,d?"#0d1030":"#bfe0f5");R(wx+13,wy,2,16,d?"#4a2f55":"#8a6a7a");R(wx,wy+7,28,2,d?"#4a2f55":"#8a6a7a");
+  if(d){R(wx+20,wy+2,4,4,"#f6edc8");R(wx+21,wy+2,3,1,"#0d1030");[[3,3],[8,11],[5,13],[24,12],[17,4]].forEach(([a,b])=>R(wx+a,wy+b,1,1,"#ffffff"))}else{R(wx+3,wy+2,5,5,"#ffd25a");R(wx+17,wy+11,7,2,"#ffffff")}
+  const bx=W-Math.round(W*.06)-34;R(bx,14,34,2,d?"#5a3626":"#8a5a3c");
+  [["#c8175f",6],["#5b3fd6",7],["#1f6fb2",5],["#b8860b",6],["#2b2230",7],["#c8361f",5]].forEach(([k,h],i)=>R(bx+2+i*5,14-h,4,h,k));
+  R(0,H-16,W,16,d?"#3a2219":"#8a5a3c");R(0,H-16,W,1,d?"#6a4230":"#b07a52");for(let x=3;x<W;x+=11)R(x,H-12,6,1,d?"#33201a":"#7a4e32");
+  const cx=Math.round(W*.04)+2,cy=H-16;R(cx-3,cy-2,9,2,"#b8a8c2");R(cx,cy-12,3,10,"#f6edf8");R(cx+1,cy-13,1,1,"#2b2230");
+  const f=flick%3;R(cx,cy-16-f,3,3+f,"#ff9a3c");R(cx+1,cy-17-f,1,2,"#ffd25a");
+  const ix=Math.round(W*.52),iy=H-16;if(W>200){R(ix,iy-7,9,7,"#120818");R(ix+2,iy-9,5,2,"#120818");R(ix+1,iy-6,2,4,"#3b2a6b")}
+}
+function drawQuill(){
+  const q=$("quill").getContext("2d"),R=(a,b,w,h,k)=>{q.fillStyle=k;q.fillRect(a,b,w,h)};q.clearRect(0,0,12,24);
+  [[5,0,2],[4,1,4],[3,2,5],[3,4,6],[2,6,6],[2,8,6],[2,10,5],[3,12,4],[4,14,3]].forEach(([a,b,w])=>{R(a,b,w,2,"#f6edf8");R(a+w-1,b,1,2,"#ff5c9a")});
+  R(3,4,1,11,"#d9c8a8");R(2,15,1,6,"#d9c8a8");R(1,21,2,2,"#2b2230");R(0,23,1,1,"#2b2230");
+}
+const syncTB=()=>{TB.textContent=isDark()?"Light mode":"Dark mode"};
+syncTB();
+TB.onclick=()=>{Rt.dataset.ndr=isDark()?"light":"dark";try{localStorage.setItem("ndr-theme",Rt.dataset.ndr)}catch(e){}syncTB();drawRoom()};
+const roomRO=new ResizeObserver(()=>{drawRoom();if(run.length)quillTo(Math.min(idx,RUN-1))});roomRO.observe(room.parentElement);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{flick++;drawRoom()},220);
+drawQuill();drawRoom();
+load();Board.init();
+}
+</script>
+</body>
+</html>
